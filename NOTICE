@@ -1,0 +1,11 @@
+Third-party material
+====================
+Vehicle meshes in ros2_ws/src/amrov_description/meshes, ros2_ws/src/amrov_nav/stonefish/{frame,heavy_body}.stl and images/amrov_heavy.png are derived from the
+BlueROV2, BlueROV2 Heavy and T200 models in HonuRobotics/bluerobotics_models, Copyright 2026 Honu Robotics, Apache License 2.0.
+Ping360 mesh (stonefish/ping360.stl): from CentraleNantesROV/bluerov2 via Honu Robotics, Apache License 2.0.
+Changes: converted to STL, axes converted, simplified. Licence text: LICENSES/Apache-2.0.txt
+
+Not included here, downloaded by tools/setup.sh under their own licences: ArduPilot (GPL-3.0), Stonefish and stonefish_ros2 (GPL-3.0).
+patches/stonefish_ros2-humble.patch is a change to stonefish_ros2 and follows its licence.
+
+BlueROV2, T200, Ping360 and BlueOS belong to Blue Robotics; DVL A50 belongs to Water Linked. This project is not affiliated with or endorsed by them.

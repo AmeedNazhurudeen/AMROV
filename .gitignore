@@ -1,0 +1,11 @@
+build/
+install/
+log/
+amrov_logs/
+sitl_run/
+third_party/
+ros2_ws/src/stonefish_ros2
+ros2_ws/src/amrov_nav/stonefish/propeller.obj
+__pycache__/
+*.pyc
+.amrov.pid

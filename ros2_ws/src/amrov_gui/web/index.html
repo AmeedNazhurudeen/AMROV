@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AMROV Control</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#07141c;color:#dbe9ef}
+header,footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#0d2230}
+main{display:grid;grid-template-columns:1fr 1fr 300px;gap:8px;padding:8px}
+html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden}main{flex:1;min-height:0;grid-template-rows:100%}section{overflow:auto;min-height:0}
+#cam{height:32vh;object-fit:contain}#sonar{width:auto;max-width:100%;max-height:calc(68vh - 270px);min-height:200px;margin:0 auto}#map{width:auto;max-width:100%;max-height:calc(100% - 24px);margin:0 auto}
+@media(max-width:1000px){body{display:block;overflow:auto;height:auto}main{grid-template-columns:1fr;grid-template-rows:none}#map,#sonar{max-height:80vh}}
+section{background:#0d2230;border-radius:8px;padding:8px;min-width:0}h2{margin:0 0 6px;font-size:12px;letter-spacing:.08em;color:#7fb6c9;text-transform:uppercase}
+canvas,img{width:100%;display:block;background:#000;border-radius:4px}
+button,input,select{font:inherit;color:inherit;background:#17394d;border:1px solid #2b5a73;border-radius:6px;padding:6px 10px}button{cursor:pointer}
+button:hover{background:#215068}.danger{background:#a32626;border-color:#e05a5a;font-weight:700}input{width:64px}
+.pill{padding:3px 10px;border-radius:12px;background:#33505f;font-weight:600}.ok{background:#1b7a52}.bad{background:#a32626}.warn{background:#9a6b10}
+table{width:100%;border-collapse:collapse}td{padding:2px 4px;border-bottom:1px solid #1c3b4c}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#thr{display:flex;gap:4px;height:60px;align-items:center;margin-top:6px}#thr div{flex:1;position:relative;height:100%;background:#0a1a24}
+#thr i{position:absolute;left:0;right:0;background:#4fc3f7}#log{font-size:12px;color:#9fc1cf;max-height:110px;overflow:auto}
+</style></head><body>
+<header><b>AMROV</b> <span id="p_link" class="pill">link</span><span id="p_arm" class="pill">-</span><span id="p_mode" class="pill">-</span>
+<span id="p_auto" class="pill">-</span><span id="p_dvl" class="pill">DVL</span><span id="p_slam" class="pill">SLAM</span><span id="p_leak" class="pill">leak</span><span id="p_bat" class="pill">-</span>
+<span id="msg"></span><span style="flex:1"></span><button onclick="cmd('arm')">Arm</button><button onclick="cmd('disarm')">Disarm</button>
+<button class="danger" onclick="cmd('stop')" title="Stop the mission and hold position (Space)">STOP</button></header>
+<main>
+<section><h2>Camera</h2><img id="cam" alt="camera"><h2 style="margin-top:8px">Sonar (Ping360), forward is up</h2><canvas id="sonar" width="420" height="420"></canvas>
+Range <select id="rng"><option>5</option><option selected>10</option><option>20</option><option>30</option></select> m
+Sweep <select id="sec"><option value="360">full 360° (SLAM)</option><option value="120">120° ahead</option></select></section>
+<section><h2>Map (SLAM) - click to go there, wheel to zoom</h2><canvas id="map" width="560" height="640"></canvas></section>
+<section><h2>Vehicle</h2><table id="tab"></table><h2 style="margin-top:8px">Thrusters</h2><div id="thr"></div><h2 style="margin-top:8px">Messages</h2><div id="log"></div></section>
+</main>
+<footer><button onclick="cmd('mode',{value:'manual'})">Manual</button><button onclick="cmd('mode',{value:'depth_hold'})">Hold depth</button>
+<button onclick="cmd('hold')">Hold position</button>
+<span>Depth <input id="dep" type="number" value="1.5" step="0.1" min="0"> m <button onclick="cmd('depth',{value:+dep.value})">Go</button></span>
+<span>Survey <input id="len" type="number" value="3"> × <input id="wid" type="number" value="2"> m, lines <input id="spc" type="number" value="1" step="0.5"> m
+<button onclick="cmd('survey',{length:+len.value,width:+wid.value,spacing:+spc.value})">Start</button></span>
+<button onclick="cmd('return')">Return home</button><button onclick="cmd('resume')">Resume</button><button onclick="cmd('cancel')">Cancel mission</button>
+<span style="opacity:.7">Drive: W/S forward, A/D sideways, Q/E turn, R/F up/down, or a gamepad. Your input always overrides.</span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const post=(path,body)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});
+function cmd(action,extra){post('/cmd',Object.assign({action},extra||{}))}
+['rng','sec'].forEach(i=>$(i).onchange=()=>{post('/sonar',{range_m:+$('rng').value,sector_deg:+$('sec').value});sctx.clearRect(0,0,420,420)});
+const keys=new Set();let driving=false;
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();cmd('stop');return}keys.add(e.key.toLowerCase())});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+setInterval(()=>{const ax=(p,n)=>(keys.has(p)?.5:0)-(keys.has(n)?.5:0);let m={surge:ax('w','s'),sway:ax('a','d'),yaw:ax('q','e'),heave:ax('r','f')};
+ const g=[...(navigator.getGamepads?.()||[])].find(x=>x);if(g){const d=v=>Math.abs(v)<.12?0:v;m.surge-=d(g.axes[1]);m.sway-=d(g.axes[0]);m.yaw-=d(g.axes[2]||0);m.heave-=d(g.axes[3]||0)}
+ const on=Object.values(m).some(v=>v!==0);if(on||driving)post('/manual',m);driving=on},100);
+const sctx=$('sonar').getContext('2d'),mctx=$('map').getContext('2d');let beamSeq=0,mapV=0,cells=[],trail=[],zoom=40,view={x:0,y:2},st={};
+$('map').addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(10,Math.min(150,zoom*(e.deltaY<0?1.15:.87)))},{passive:false});
+$('map').addEventListener('click',e=>{const c=$('map'),r=c.getBoundingClientRect();const px=(e.clientX-r.left)*c.width/r.width,py=(e.clientY-r.top)*c.height/r.height;
+ cmd('goto',{x:view.x+(px-c.width/2)/zoom,y:view.y-(py-c.height/2)/zoom})});
+function pill(id,text,cls){const e=$(id);e.textContent=text;e.className='pill '+(cls||'')}
+function drawSonar(beams){const C=210,R=200;for(const[b,rng,max,data]of beams){const a=-Math.PI/2-b,w=2*Math.PI/200;
+ for(let i=0;i<data.length;i++){const v=data[i];sctx.beginPath();sctx.arc(C,C,(i+.5)*R/data.length,a-w/2,a+w/2+.004);sctx.lineWidth=R/data.length+.6;
+ sctx.strokeStyle=`rgb(${v>150?v:v*.2},${Math.min(255,v)},${v*.45})`;sctx.stroke()}}
+ sctx.fillStyle='#fff';sctx.beginPath();sctx.moveTo(C,C-9);sctx.lineTo(C-5,C+6);sctx.lineTo(C+5,C+6);sctx.fill()}
+function drawMap(){const c=$('map'),X=x=>c.width/2+(x-view.x)*zoom,Y=y=>c.height/2-(y-view.y)*zoom;mctx.fillStyle='#06121a';mctx.fillRect(0,0,c.width,c.height);
+ mctx.strokeStyle='#12303f';mctx.lineWidth=1;for(let i=-30;i<=30;i++){mctx.beginPath();mctx.moveTo(X(i),0);mctx.lineTo(X(i),c.height);mctx.moveTo(0,Y(i));mctx.lineTo(c.width,Y(i));mctx.stroke()}
+ mctx.fillStyle='#cfe9f3';const s=Math.max(2,.1*zoom);for(const[x,y]of cells)mctx.fillRect(X(x)-s/2,Y(y)-s/2,s,s);
+ mctx.strokeStyle='#4fc3f7';mctx.beginPath();trail.forEach((p,i)=>i?mctx.lineTo(X(p[0]),Y(p[1])):mctx.moveTo(X(p[0]),Y(p[1])));mctx.stroke();
+ const g=st.guidance||{};if(g.waypoints&&g.waypoints.length){mctx.strokeStyle='#ffb74d';mctx.setLineDash([5,5]);mctx.beginPath();if(g.pose)mctx.moveTo(X(g.pose[0]),Y(g.pose[1]));
+  g.waypoints.slice(g.index).forEach(p=>mctx.lineTo(X(p[0]),Y(p[1])));mctx.stroke();mctx.setLineDash([]);g.waypoints.forEach(p=>{mctx.fillStyle='#ffb74d';mctx.fillRect(X(p[0])-3,Y(p[1])-3,6,6)})}
+ if(g.pose){const[x,y,h]=g.pose;mctx.save();mctx.translate(X(x),Y(y));mctx.rotate(-h);mctx.fillStyle='#4caf7d';mctx.beginPath();mctx.moveTo(14,0);mctx.lineTo(-9,-8);mctx.lineTo(-9,8);mctx.fill();mctx.restore()}
+ mctx.strokeStyle='#888';mctx.strokeRect(X(0)-5,Y(0)-5,10,10)}
+async function poll(){try{const s=await(await fetch(`/state?beam=${beamSeq}&map=${mapV}`)).json();st=s;beamSeq=s.beam_seq;if(s.map){cells=s.map}mapV=s.map_version;
+ const v=s.vehicle||{},g=s.guidance||{},d=s.dvl||{},o=s.odom||{};
+ pill('p_link',v.link?'link OK':'NO LINK',v.link?'ok':'bad');pill('p_arm',v.armed?'ARMED':'disarmed',v.armed?'warn':'');pill('p_mode',v.mode||'?');
+ pill('p_auto',g.paused?'PAUSED':g.blocked?'BLOCKED':(g.mode||'?'),g.blocked||g.paused?'warn':g.mode&&g.mode!=='idle'?'ok':'');
+ pill('p_dvl',d.valid?'DVL lock':'DVL LOST',d.valid?'ok':'bad');pill('p_slam',g.slam?'SLAM on':'SLAM off (odometry)',g.slam?'ok':'warn');
+ pill('p_leak',v.leak?'LEAK!':'no leak',v.leak?'bad':'ok');pill('p_bat',v.voltage?v.voltage.toFixed(1)+' V':'battery n/a');
+ $('msg').textContent=g.message||g.reason||'';
+ const f=(x,n=2,u='')=>x==null?'-':x.toFixed(n)+u,heading=o.yaw==null?null:((90-o.yaw*180/Math.PI)%360+360)%360;
+ $('tab').innerHTML=[['Depth',f(o.depth,2,' m')],['Target depth',f(g.depth_target,2,' m')],['Altitude (DVL)',d.altitude>0?f(d.altitude,2,' m'):'-'],['Heading',f(heading,0,'°')],
+  ['Speed forward',f(o.forward,2,' m/s')],['Speed left',f(o.left,2,' m/s')],['Position (map)',g.pose?f(g.pose[0])+', '+f(g.pose[1]):'-'],
+  ['Waypoint',g.waypoints&&g.waypoints.length?(g.index+1)+' / '+g.waypoints.length:'-'],['Obstacle ahead',f(g.nearest,2,' m')],['Control by',g.source||'-'],['EKF flags',v.ekf_flags??'-']]
+  .map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ const t=v.thrusters||[];$('thr').innerHTML=t.map((u,i)=>{const p=Math.max(-1,Math.min(1,(u-1500)/400))*50;return `<div title="motor ${i+1}: ${u}"><i style="top:${p>0?50-p:50}%;height:${Math.abs(p)||1}%"></i></div>`}).join('');
+ $('log').replaceChildren(...(v.texts||[]).slice().reverse().map(x=>{const e=document.createElement('div');e.textContent=x;return e}));
+ drawSonar(s.beams||[]);if(g.pose){const l=trail[trail.length-1];if(!l||Math.hypot(l[0]-g.pose[0],l[1]-g.pose[1])>.08)trail.push([g.pose[0],g.pose[1]]);if(trail.length>1500)trail.shift()}drawMap()}
+ catch(e){pill('p_link','SCREEN OFFLINE','bad')}setTimeout(poll,250)}
+poll();
+async function camera(){try{const r=await fetch('/camera.jpg');if(r.ok){const c=$('cam'),old=c.src,u=URL.createObjectURL(await r.blob());c.onload=()=>{if(old.startsWith('blob:'))URL.revokeObjectURL(old)};c.src=u}}catch(e){}setTimeout(camera,150)}
+camera();
+</script></body></html>
