@@ -25,6 +25,23 @@ def bearing(head_grad, clockwise=True, offset_deg=0.0):
     return wrap((-a if clockwise else a) + math.radians(offset_deg))
 
 
+def head_angle(bearing_deg, clockwise=True, offset_deg=0.0):
+    """Bearing in the vehicle frame (deg, + = left) -> head angle in gradians. Inverse of bearing()."""
+    a = wrap(math.radians(bearing_deg - offset_deg))
+    return int(round((-a if clockwise else a) / GRAD)) % 400
+
+
+def next_angle(angle, direction, step, sector_deg, center):
+    """The head angle to ping next: round and round, or back and forth over a sector around `center` (gradians)."""
+    if sector_deg >= 359:
+        return (angle + step) % 400, direction
+    half = int(sector_deg / 0.9 / 2)
+    rel = (angle - center + 200) % 400 - 200 + direction * step
+    if abs(rel) >= half:
+        direction, rel = (-1 if rel > 0 else 1), max(-half, min(half, rel))
+    return (center + rel) % 400, direction
+
+
 def first_echo(intensities, ticks, c=1500.0, min_range=0.35, threshold=90):
     """Range of the first strong return beyond the blanking distance (local peak), or None."""
     n = len(intensities)

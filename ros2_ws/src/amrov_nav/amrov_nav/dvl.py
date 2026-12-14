@@ -27,7 +27,9 @@ def velocity_report(d):
     try:
         valid = bool(d["velocity_valid"])
         fom = float(d.get("fom", FOM_MAX))
-        return dict(vx=float(d["vx"]), vy=float(d["vy"]), vz=float(d["vz"]), dt=float(d["time"]) / 1000.0, altitude=float(d.get("altitude", -1)),
+        altitude = float(d.get("altitude", -1))                              # infinite / not a number = no bottom seen
+        altitude = altitude if math.isfinite(altitude) and 0.0 <= altitude < 100.0 else -1.0
+        return dict(vx=float(d["vx"]), vy=float(d["vy"]), vz=float(d["vz"]), dt=float(d["time"]) / 1000.0, altitude=altitude,
                     valid=valid, confidence=100.0 * (1 - min(FOM_MAX, fom) / FOM_MAX) if valid else 0.0)
     except (KeyError, TypeError, ValueError):
         return None

@@ -9,3 +9,7 @@ ros2_ws/src/amrov_nav/stonefish/propeller.obj
 __pycache__/
 *.pyc
 .amrov.pid
+run/
+amrov_data/
+demo/
+uuv_ws/src/uuv_*

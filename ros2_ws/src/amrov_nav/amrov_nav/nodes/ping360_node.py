@@ -1,6 +1,6 @@
 """Ping360 scanning sonar driver using Blue Robotics' ping-python. `device`: udp:<host>:<port> (BlueOS bridge, usually 9092)
 or serial:/dev/ttyUSB0:115200. Publishes one /amrov/sonar/beam per head step. Reconfigure live on /amrov/sonar/config
-(JSON: range_m, sector_deg, step_grad)."""
+(JSON: range_m, sector_deg, step_grad, center_deg)."""
 import json
 import threading
 import time
@@ -17,7 +17,7 @@ class Ping360Node(Node):
         super().__init__("ping360_node")
         p = lambda n, d: self.declare_parameter(n, d).value
         self.device = p("device", "udp:127.0.0.1:9092")
-        self.cfg = dict(range_m=p("range_m", 10.0), sector_deg=p("sector_deg", 360.0), step_grad=p("step_grad", 2))
+        self.cfg = dict(range_m=p("range_m", 10.0), sector_deg=p("sector_deg", 360.0), step_grad=p("step_grad", 2), center_deg=0.0)
         self.clockwise, self.offset = p("clockwise", True), p("offset_deg", 0.0)
         self.c, self.threshold, self.n = p("speed_of_sound", 1500.0), p("threshold", 90), p("samples", 600)
         self.pub = self.create_publisher(SonarBeam, "/amrov/sonar/beam", 50)
@@ -33,6 +33,8 @@ class Ping360Node(Node):
             self.cfg["sector_deg"] = float(max(30.0, min(360.0, d["sector_deg"])))
         if "step_grad" in d:
             self.cfg["step_grad"] = int(max(1, min(10, d["step_grad"])))
+        if "center_deg" in d:
+            self.cfg["center_deg"] = float(d["center_deg"])
 
     def connect(self):
         from brping import Ping360
@@ -75,14 +77,8 @@ class Ping360Node(Node):
                     if not rclpy.ok():
                         return
                     self.pub.publish(m)
-                    if sector >= 359:
-                        angle = (angle + step) % 400
-                    else:                                            # sweep back and forth across a sector ahead
-                        half = int(sector / 0.9 / 2)
-                        a = (angle + 200) % 400 - 200 + direction * step
-                        if abs(a) >= half:
-                            direction, a = -direction, max(-half, min(half, a))
-                        angle = a % 400
+                    center = sonar.head_angle(self.cfg["center_deg"], self.clockwise, self.offset)
+                    angle, direction = sonar.next_angle(angle, direction, step, sector, center)
             except Exception as e:
                 if rclpy.ok():
                     self.get_logger().warn(f"Ping360: {str(e)[:60]}, retrying", throttle_duration_sec=10.0)

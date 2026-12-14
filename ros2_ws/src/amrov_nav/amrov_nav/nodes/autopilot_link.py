@@ -40,8 +40,12 @@ class AutopilotLink(Node):
     def reader(self):
         from pymavlink import mavutil
         M = mavutil.mavlink
+        m = None
         while rclpy.ok():
             try:
+                if m is not None:                                    # a half-open old link would keep ArduSub's only TCP slot
+                    m.close()
+                    m = None
                 m = mavutil.mavlink_connection(self.conn, source_system=255, source_component=190)
                 if m.wait_heartbeat(timeout=10) is None:
                     raise TimeoutError("no heartbeat")
@@ -91,6 +95,8 @@ class AutopilotLink(Node):
         d = json.loads(msg.data)
         if "arm" in d:
             self.send(lambda m: m.mav.command_long_send(m.target_system, m.target_component, 400, 0, 1 if d["arm"] else 0, 0, 0, 0, 0, 0, 0))
+        if "servo" in d:                                             # lights, camera tilt, gripper (MAV_CMD_DO_SET_SERVO)
+            self.send(lambda m: m.mav.command_long_send(m.target_system, m.target_component, 183, 0, int(d["servo"]), CLAMP(d["pwm"], 1100, 1900), 0, 0, 0, 0, 0))
         if "mode" in d:
             def go(m):
                 mp = m.mode_mapping()
@@ -140,7 +146,8 @@ class AutopilotLink(Node):
             voltage=sy.voltage_battery / 1000.0 if sy and sy.voltage_battery not in (0, 65535) else None,
             current=sy.current_battery / 100.0 if sy and sy.current_battery >= 0 else None,
             ekf_flags=ek.flags if ek else 0, has_position="LOCAL_POSITION_NED" in S, leak=leak,
-            thrusters=[getattr(sv, f"servo{i}_raw") for i in range(1, self.n_thr + 1)] if sv else [], texts=texts)))
+            thrusters=[getattr(sv, f"servo{i}_raw") for i in range(1, self.n_thr + 1)] if sv else [], texts=texts,
+            aux={i: getattr(sv, f"servo{i}_raw", 0) for i in range(9, 17)} if sv else {})))
 
 
 def main():

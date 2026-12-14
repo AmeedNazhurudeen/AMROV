@@ -12,8 +12,9 @@ class CameraNode(Node):
     def __init__(self):
         super().__init__("camera_node")
         self.source = self.declare_parameter("source", "/dev/video0").value
-        self.pub = self.create_publisher(CompressedImage, "/amrov/camera/compressed", 2)
-        threading.Thread(target=self.loop, daemon=True).start()
+        self.pub = self.create_publisher(CompressedImage, self.declare_parameter("topic", "/amrov/camera/compressed").value, 2)
+        if self.source:                                          # empty: this camera is not fitted
+            threading.Thread(target=self.loop, daemon=True).start()
 
     def loop(self):
         import cv2

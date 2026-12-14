@@ -9,4 +9,4 @@ setup(name="amrov_nav", version="0.1.0", packages=find_packages(exclude=["test"]
       install_requires=["setuptools"], zip_safe=True, maintainer="Ameed Nazhurudeen", maintainer_email="noreply@example.com",
       description="AMROV navigation", license="Proprietary",
       entry_points={"console_scripts": [f"{n} = amrov_nav.nodes.{n}:main" for n in
-                    ("autopilot_link", "dvl_node", "ping360_node", "scan_node", "guidance_node", "camera_node", "sim_devices", "stonefish_bridge")]})
+                    ("autopilot_link", "dvl_node", "ping360_node", "scan_node", "map3d_node", "mosaic_node", "sonar_pilot_node", "guidance_node", "camera_node", "sim_devices", "stonefish_bridge", "uuv_bridge")]})

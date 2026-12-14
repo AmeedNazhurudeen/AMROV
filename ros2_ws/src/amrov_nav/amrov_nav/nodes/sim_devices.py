@@ -96,6 +96,11 @@ class SimDevices(Node):
                 conn.close()
 
     # ---- Ping360 emulator ----
+    def sonar_range(self, bearing):
+        """distance to the first surface along `bearing` (vehicle frame, counter-clockwise); 1000 = nothing"""
+        x, y, depth, yaw = self.state[:4]
+        return world.raycast(x + 0.15 * math.cos(yaw), y + 0.15 * math.sin(yaw), yaw + bearing)
+
     def ping_server(self):
         from brping import definitions as d, pingmessage
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -124,10 +129,7 @@ class SimDevices(Node):
                         reply(addr, d.PING360_DEVICE_DATA, mode=1, gain_setting=1, angle=0, transmit_duration=50, sample_period=889,
                               transmit_frequency=750, number_of_samples=1, data_length=1, data=b"\x00")
                 elif q.message_id == d.PING360_TRANSDUCER and self.state is not None:
-                    x, y, depth, yaw = self.state[:4]
-                    ang = yaw + sonar.bearing(q.angle)
-                    ox, oy = x + 0.15 * math.cos(yaw), y + 0.15 * math.sin(yaw)
-                    r = world.raycast(ox, oy, ang) + random.gauss(0, 0.02)
+                    r = self.sonar_range(sonar.bearing(q.angle)) + random.gauss(0, 0.02)
                     max_r = sonar.sample_range(q.number_of_samples - 1, q.sample_period)
                     time.sleep(min(0.2, 2 * max_r / 1500.0 + 0.008))   # acoustic round trip + head step
                     reply(addr, d.PING360_DEVICE_DATA, mode=1, gain_setting=q.gain_setting, angle=q.angle, transmit_duration=q.transmit_duration,
