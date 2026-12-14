@@ -33,16 +33,16 @@
 
 <table>
 <tr>
-<td width="50%"><img src="media/around_pillar.webp" alt="Animation: the planned route bends around a pillar" width="100%"><br><sub><b>Around an obstacle.</b> The route bends round the pillar.</sub></td>
-<td width="50%"><img src="media/change_depth.webp" alt="Animation: the vehicle changes depth while travelling" width="100%"><br><sub><b>Depth on the move.</b> Pick a depth, click a point.</sub></td>
+<td width="50%"><img src="media/around_pillar.webp" alt="Animation: the planned route bends around a pillar" width="420"><br><sub><b>Around an obstacle.</b> The route bends round the pillar.</sub></td>
+<td width="50%"><img src="media/change_depth.webp" alt="Animation: the vehicle changes depth while travelling" width="420"><br><sub><b>Depth on the move.</b> Pick a depth, click a point.</sub></td>
 </tr>
 <tr>
-<td><img src="media/obstacle_guard.webp" alt="Animation: the operator drives at a wall and the guard brakes" width="100%"><br><sub><b>Obstacle guard.</b> Driven at a wall by hand, it brakes; closest 0.91 m.</sub></td>
-<td><img src="media/reef_survey.webp" alt="Animation: a survey over a reef while camera pictures are stitched into a map" width="100%"><br><sub><b>Survey and photo map.</b> Pictures are stitched onto the bottom as it drives.</sub></td>
+<td><img src="media/obstacle_guard.webp" alt="Animation: the operator drives at a wall and the guard brakes" width="420"><br><sub><b>Obstacle guard.</b> Driven at a wall by hand, it brakes; closest 0.91 m.</sub></td>
+<td><img src="media/reef_survey.webp" alt="Animation: a survey over a reef while camera pictures are stitched into a map" width="420"><br><sub><b>Survey and photo map.</b> Pictures are stitched onto the bottom as it drives.</sub></td>
 </tr>
 <tr>
-<td><img src="media/reef_slope.webp" alt="Animation: the vehicle climbs a slope from 10 metres to 5 metres of water" width="100%"><br><sub><b>Up the slope.</b> It keeps its height over a bottom that rises from 10 m to 5 m.</sub></td>
-<td><table><tr><td><img src="media/follow_pool.webp" alt="Animation: follow camera behind the vehicle in the pool" width="100%"></td></tr><tr><td><img src="media/follow_reef.webp" alt="Animation: follow camera behind the vehicle over the reef" width="100%"></td></tr></table><sub><b>Follow camera</b> in the pool and over the reef.</sub></td>
+<td><img src="media/reef_slope.webp" alt="Animation: the vehicle climbs a slope from 10 metres to 5 metres of water" width="420"><br><sub><b>Up the slope.</b> It keeps its height over a bottom that rises from 10 m to 5 m.</sub></td>
+<td><img src="media/follow_pool.webp" alt="Animation: follow camera behind the vehicle in the pool" width="420"><br><img src="media/follow_reef.webp" alt="Animation: follow camera behind the vehicle over the reef" width="420"><br><sub><b>Follow camera</b> in the pool and over the reef.</sub></td>
 </tr>
 </table>
 
@@ -173,7 +173,7 @@ In the pool test **97 %** of the map lay within 30 cm of the real walls and obje
 * Where pictures overlap, the best view wins, so it stays sharp
 * Saved as one picture
 
-<img src="images/sim/saved_photo_map.png" alt="Photo map of the simulated reef saved as one picture" width="100%">
+<img src="images/sim/saved_photo_map.png" alt="Photo map of the simulated reef saved as one picture" width="420">
 
 </td>
 </tr>
@@ -244,12 +244,12 @@ flowchart TD
 
 <table>
 <tr>
-<td width="50%"><img src="images/sim/vehicle_pool.png" alt="The simulated vehicle between pillars in the pool" width="100%"><br><sub>In the simulated pool (Gazebo)</sub></td>
-<td width="50%"><img src="images/sim/vehicle_reef.png" alt="The simulated vehicle over the reef" width="100%"><br><sub>Over the simulated reef</sub></td>
+<td width="50%"><img src="images/sim/vehicle_pool.png" alt="The simulated vehicle between pillars in the pool" width="420"><br><sub>In the simulated pool (Gazebo)</sub></td>
+<td width="50%"><img src="images/sim/vehicle_reef.png" alt="The simulated vehicle over the reef" width="420"><br><sub>Over the simulated reef</sub></td>
 </tr>
 <tr>
-<td><img src="images/sim/pool.png" alt="Overview of the simulated pool with walls, pillars and a block" width="100%"><br><sub>The test pool: walls, two pillars, one block</sub></td>
-<td><img src="images/amrov_heavy.png" alt="BlueROV2 Heavy style model with sonar on top and DVL underneath" width="100%"><br><sub>8 thrusters, sonar on top, DVL underneath</sub></td>
+<td><img src="images/sim/pool.png" alt="Overview of the simulated pool with walls, pillars and a block" width="420"><br><sub>The test pool: walls, two pillars, one block</sub></td>
+<td><img src="images/amrov_heavy.png" alt="BlueROV2 Heavy style model with sonar on top and DVL underneath" width="420"><br><sub>8 thrusters, sonar on top, DVL underneath</sub></td>
 </tr>
 </table>
 
