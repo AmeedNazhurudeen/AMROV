@@ -48,7 +48,7 @@
 
 ▶ **Full demo videos** (1080p, with captions, 3× speed): [pool, 2 min 47 s](media/AMROV_pool.mp4?raw=true) · [sloping reef, 1 min 36 s](media/AMROV_reef.mp4?raw=true)
 
-<sub>The animations above are sped up further. The videos were recorded on the earlier one-page screen; the eight-page screen below came after.</sub>
+<sub>The animations above are sped up further. The videos were recorded on the earlier one-page screen. The newer eight-page screen is shown next.</sub>
 
 ## 🖥 The control screen
 
@@ -57,6 +57,13 @@ One page in your browser, no internet and no external libraries. Eight views:
 <div align="center">
 <img src="media/screen_tour.webp" alt="Animation: a tour through the eight pages of the control screen" width="100%">
 </div>
+
+<table>
+<tr>
+<td width="50%"><img src="media/screen_survey.webp" alt="Animation of the new screen: the map grows while the vehicle surveys the reef" width="420"><br><sub><b>Survey over the reef</b>, on the Navigate page.</sub></td>
+<td width="50%"><img src="media/dashboard_live.webp" alt="Animation of the new dashboard with live camera, sonar sweep and map" width="420"><br><sub><b>Live dashboard</b>: camera, map and the sonar sweeping.</sub></td>
+</tr>
+</table>
 
 | | |
 |:--:|:--:|
